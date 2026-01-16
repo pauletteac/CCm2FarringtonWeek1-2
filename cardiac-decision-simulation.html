@@ -1,0 +1,1183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Acute Cardiac Events: Clinical Decision Simulation | University of Lynchburg DMSc</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-red: #9B2335;
+            --primary-red-dark: #7A1C2A;
+            --primary-gray: #4A4A4A;
+            --secondary-gray: #6B6B6B;
+            --light-gray: #F5F5F5;
+            --warm-cream: #FDFBF7;
+            --white: #FFFFFF;
+            --text-primary: #1A1A1A;
+            --text-secondary: #4A4A4A;
+            --success-green: #1B7340;
+            --success-bg: #E8F5ED;
+            --warning-amber: #B45309;
+            --warning-bg: #FEF3C7;
+            --error-red: #991B1B;
+            --error-bg: #FEE2E2;
+            --info-blue: #1E40AF;
+            --info-bg: #DBEAFE;
+            --decision-btn: #2563EB;
+            --decision-btn-hover: #1D4ED8;
+            --decision-btn-text: #FFFFFF;
+            --sidebar-bg: #F8F6F3;
+            --border-color: #E5E5E5;
+        }
+        *, *::before, *::after { box-sizing: border-box; }
+        body {
+            font-family: 'Source Sans 3', -apple-system, BlinkMacSystemFont, sans-serif;
+            line-height: 1.6;
+            color: var(--text-primary);
+            background: var(--warm-cream);
+            margin: 0;
+            padding: 0;
+        }
+        h1, h2, h3, h4 {
+            font-family: 'Source Serif 4', Georgia, serif;
+            color: var(--text-primary);
+            line-height: 1.3;
+            margin: 0 0 1rem 0;
+        }
+        h1 { font-size: clamp(1.75rem, 4vw, 2.25rem); font-weight: 700; }
+        h2 { font-size: clamp(1.375rem, 3vw, 1.75rem); font-weight: 600; }
+        h3 { font-size: clamp(1.125rem, 2.5vw, 1.375rem); font-weight: 600; }
+        p { margin: 0 0 1rem 0; }
+        .app-container { display: flex; min-height: 100vh; }
+        .main-content { flex: 1; max-width: 900px; margin: 0 auto; padding: 2rem; }
+        .sidebar {
+            width: 320px;
+            background: var(--sidebar-bg);
+            border-left: 1px solid var(--border-color);
+            padding: 1.5rem;
+            position: fixed;
+            right: 0;
+            top: 0;
+            height: 100vh;
+            overflow-y: auto;
+        }
+        @media (max-width: 1200px) { .sidebar { display: none; } }
+        .screen { display: none; animation: fadeIn 0.4s ease-out; }
+        .screen.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .header { text-align: center; margin-bottom: 2rem; }
+        .logo-container { display: flex; align-items: center; justify-content: center; gap: 1rem; margin-bottom: 1.5rem; }
+        .logo {
+            width: 80px; height: 80px;
+            background: linear-gradient(135deg, var(--primary-red), var(--primary-red-dark));
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            color: white;
+            font-family: 'Source Serif 4', serif;
+            font-weight: 700; font-size: 0.75rem;
+            text-align: center; line-height: 1.2;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+        }
+        .institution-name h2 { font-size: 1.25rem; color: var(--primary-red); margin: 0; }
+        .institution-name p { font-size: 0.875rem; color: var(--secondary-gray); margin: 0; }
+        .card {
+            background: var(--white);
+            border-radius: 12px;
+            padding: 2rem;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+            margin-bottom: 1.5rem;
+        }
+        .intro-section { margin-bottom: 2rem; }
+        .intro-section h3 {
+            color: var(--primary-red);
+            display: flex; align-items: center; gap: 0.5rem;
+        }
+        .intro-section h3::before {
+            content: ''; width: 4px; height: 24px;
+            background: var(--primary-red); border-radius: 2px;
+        }
+        .objectives-list { list-style: none; padding: 0; margin: 0; }
+        .objectives-list li {
+            padding: 0.75rem 0 0.75rem 2rem;
+            position: relative;
+            border-bottom: 1px solid var(--light-gray);
+        }
+        .objectives-list li::before {
+            content: '✓'; position: absolute; left: 0;
+            color: var(--success-green); font-weight: 700;
+        }
+        .bloom-tag {
+            display: inline-block;
+            background: var(--info-bg); color: var(--info-blue);
+            font-size: 0.7rem; font-weight: 600;
+            padding: 0.125rem 0.5rem; border-radius: 4px;
+            margin-left: 0.5rem; text-transform: uppercase;
+        }
+        .case-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.5rem; margin-top: 1.5rem; }
+        .case-card {
+            background: var(--white);
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            padding: 1.5rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+        .case-card:hover:not(.completed) {
+            border-color: var(--decision-btn);
+            transform: translateY(-4px);
+            box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1);
+        }
+        .case-card:focus { outline: 3px solid var(--decision-btn); outline-offset: 2px; }
+        .case-card.completed {
+            opacity: 0.6; cursor: not-allowed; background: var(--light-gray);
+        }
+        .case-card.completed::after {
+            content: 'COMPLETED';
+            position: absolute; top: 1rem; right: -2rem;
+            background: var(--success-green); color: white;
+            padding: 0.25rem 2.5rem;
+            font-size: 0.625rem; font-weight: 700;
+            transform: rotate(45deg);
+        }
+        .case-number {
+            display: inline-block; width: 32px; height: 32px;
+            background: var(--primary-red); color: white;
+            border-radius: 50%; text-align: center; line-height: 32px;
+            font-weight: 700; margin-bottom: 0.75rem;
+        }
+        .case-preview { font-size: 0.875rem; color: var(--text-secondary); }
+        .case-tag {
+            display: inline-block; background: var(--light-gray);
+            color: var(--secondary-gray); font-size: 0.75rem;
+            padding: 0.25rem 0.75rem; border-radius: 20px; margin-top: 0.75rem;
+        }
+        .patient-header {
+            display: flex; align-items: center; gap: 1rem;
+            padding: 1rem; background: var(--light-gray);
+            border-radius: 8px; margin-bottom: 1.5rem;
+        }
+        .patient-avatar {
+            width: 60px; height: 60px;
+            background: var(--primary-gray); color: white;
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-weight: 700; font-size: 1.25rem;
+        }
+        .patient-info h3 { margin: 0 0 0.25rem 0; font-size: 1.25rem; }
+        .patient-demographics { font-size: 0.875rem; color: var(--text-secondary); }
+        .vitals-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(90px, 1fr));
+            gap: 0.75rem; margin: 1rem 0;
+        }
+        .vital-item {
+            background: var(--light-gray);
+            padding: 0.75rem; border-radius: 8px; text-align: center;
+        }
+        .vital-label {
+            font-size: 0.7rem; color: var(--text-secondary);
+            text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.25rem;
+        }
+        .vital-value { font-size: 0.95rem; font-weight: 700; }
+        .vital-value.abnormal { color: var(--error-red); }
+        .vital-value.normal { color: var(--success-green); }
+        .clinical-note {
+            background: var(--info-bg);
+            border-left: 4px solid var(--info-blue);
+            padding: 1rem 1.25rem; margin: 1rem 0;
+            border-radius: 0 8px 8px 0;
+        }
+        .clinical-note-label {
+            font-size: 0.7rem; font-weight: 700; color: var(--info-blue);
+            text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.5rem;
+        }
+        .clinical-note p { margin: 0; font-style: italic; }
+        .ekg-box {
+            background: #1A1A1A; border-radius: 8px;
+            padding: 1.25rem; margin: 1rem 0;
+        }
+        .ekg-label {
+            color: #10B981; font-size: 0.7rem; font-weight: 600;
+            text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 0.5rem;
+        }
+        .ekg-findings { color: #F3F4F6; font-family: monospace; font-size: 0.875rem; line-height: 1.6; }
+        .lab-results { display: grid; gap: 0.5rem; margin: 1rem 0; }
+        .lab-item {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 0.625rem 1rem; background: var(--light-gray); border-radius: 6px;
+        }
+        .lab-name { font-weight: 500; }
+        .lab-value { font-weight: 600; }
+        .lab-value.high { color: var(--error-red); }
+        .lab-value.normal { color: var(--success-green); }
+        .decision-prompt {
+            background: var(--light-gray);
+            padding: 1rem 1.25rem; border-radius: 8px;
+            margin: 1.5rem 0 1rem 0; font-weight: 600;
+        }
+        .decision-buttons { display: flex; flex-direction: column; gap: 0.75rem; margin-top: 1rem; }
+        .decision-btn {
+            display: flex; align-items: center; gap: 1rem;
+            padding: 1rem 1.25rem;
+            background: var(--decision-btn); color: var(--decision-btn-text);
+            border: none; border-radius: 8px; cursor: pointer;
+            font-family: 'Source Sans 3', sans-serif;
+            font-size: 1rem; font-weight: 500; text-align: left;
+            transition: all 0.2s ease;
+        }
+        .decision-btn:hover { background: var(--decision-btn-hover); transform: translateX(4px); }
+        .decision-btn:focus { outline: 3px solid var(--primary-red); outline-offset: 2px; }
+        .decision-letter {
+            display: flex; align-items: center; justify-content: center;
+            width: 32px; height: 32px;
+            background: rgba(255,255,255,0.2); border-radius: 6px;
+            font-weight: 700; flex-shrink: 0;
+        }
+        .lab-selection-container { margin: 1.5rem 0; }
+        .lab-selection-header {
+            background: var(--info-bg); border: 2px solid var(--info-blue);
+            border-radius: 8px 8px 0 0; padding: 1rem 1.25rem;
+        }
+        .lab-selection-header h4 { color: var(--info-blue); margin: 0 0 0.25rem 0; }
+        .lab-selection-header p { margin: 0; font-size: 0.875rem; color: var(--text-secondary); }
+        .lab-options-grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 0.5rem; padding: 1rem;
+            background: var(--white);
+            border: 2px solid var(--border-color); border-top: none;
+            border-radius: 0 0 8px 8px;
+        }
+        .lab-option {
+            display: flex; align-items: center; gap: 0.75rem;
+            padding: 0.75rem 1rem;
+            background: var(--light-gray);
+            border: 2px solid transparent; border-radius: 6px;
+            cursor: pointer; transition: all 0.2s ease;
+        }
+        .lab-option:hover { background: var(--info-bg); border-color: var(--info-blue); }
+        .lab-option.selected { background: var(--decision-btn); color: white; border-color: var(--decision-btn-hover); }
+        .lab-option input[type="checkbox"] { width: 18px; height: 18px; cursor: pointer; }
+        .lab-option label { cursor: pointer; font-weight: 500; flex: 1; font-size: 0.9rem; }
+        .submit-labs-btn {
+            display: block; width: 100%; margin-top: 1rem; padding: 1rem;
+            background: var(--decision-btn); color: white;
+            border: none; border-radius: 8px;
+            font-size: 1rem; font-weight: 600; cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .submit-labs-btn:hover { background: var(--decision-btn-hover); }
+        .submit-labs-btn:disabled { background: var(--secondary-gray); cursor: not-allowed; }
+        .feedback-box { padding: 1.25rem; border-radius: 8px; margin: 1.5rem 0; }
+        .feedback-optimal { background: var(--success-bg); border: 1px solid var(--success-green); }
+        .feedback-suboptimal { background: var(--warning-bg); border: 1px solid var(--warning-amber); }
+        .feedback-adverse { background: var(--error-bg); border: 1px solid var(--error-red); }
+        .feedback-info { background: var(--info-bg); border: 1px solid var(--info-blue); }
+        .feedback-title { font-weight: 700; font-size: 1rem; margin-bottom: 0.5rem; }
+        .feedback-optimal .feedback-title { color: var(--success-green); }
+        .feedback-suboptimal .feedback-title { color: var(--warning-amber); }
+        .feedback-adverse .feedback-title { color: var(--error-red); }
+        .feedback-box p { margin: 0; }
+        .progress-bar { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 1.5rem; }
+        .progress-step { flex: 1; height: 6px; background: var(--border-color); border-radius: 3px; }
+        .progress-step.active { background: var(--decision-btn); }
+        .progress-step.completed { background: var(--success-green); }
+        .progress-label { font-size: 0.75rem; color: var(--text-secondary); white-space: nowrap; }
+        .sidebar h3 {
+            color: var(--primary-red); font-size: 1rem; margin-bottom: 1rem;
+            padding-bottom: 0.5rem; border-bottom: 2px solid var(--primary-red);
+        }
+        .key-point {
+            padding: 0.75rem; background: var(--white); border-radius: 6px;
+            margin-bottom: 0.75rem; border-left: 3px solid var(--primary-red);
+            font-size: 0.85rem;
+        }
+        .key-point-category {
+            font-size: 0.6rem; font-weight: 700; color: var(--primary-red);
+            text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.25rem;
+        }
+        .nav-buttons { display: flex; gap: 1rem; margin-top: 2rem; }
+        .nav-btn {
+            flex: 1; padding: 1rem 1.5rem; border: none; border-radius: 8px;
+            font-family: 'Source Sans 3', sans-serif;
+            font-size: 1rem; font-weight: 600; cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .nav-btn-primary { background: var(--primary-red); color: white; }
+        .nav-btn-primary:hover { background: var(--primary-red-dark); }
+        .nav-btn-secondary { background: var(--light-gray); color: var(--text-primary); border: 2px solid var(--border-color); }
+        .case-summary { background: var(--white); border-radius: 12px; padding: 2rem; margin: 1.5rem 0; }
+        .case-summary h3 { color: var(--primary-red); margin-bottom: 1.5rem; padding-bottom: 0.75rem; border-bottom: 2px solid var(--light-gray); }
+        .key-takeaways { list-style: none; padding: 0; margin: 0; }
+        .key-takeaways li { padding: 0.5rem 0 0.5rem 1.5rem; position: relative; border-bottom: 1px solid var(--light-gray); }
+        .key-takeaways li::before { content: '→'; position: absolute; left: 0; color: var(--primary-red); font-weight: 700; }
+        .certificate-container {
+            background: var(--white);
+            border: 8px double var(--primary-red);
+            border-radius: 12px; padding: 3rem;
+            text-align: center; margin: 2rem auto; max-width: 700px;
+            position: relative;
+        }
+        .certificate-container::before {
+            content: ''; position: absolute;
+            top: 20px; left: 20px; right: 20px; bottom: 20px;
+            border: 1px solid var(--border-color); border-radius: 4px;
+            pointer-events: none;
+        }
+        .certificate-logo {
+            width: 100px; height: 100px;
+            background: linear-gradient(135deg, var(--primary-red), var(--primary-red-dark));
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            color: white; font-family: 'Source Serif 4', serif;
+            font-weight: 700; font-size: 0.8rem;
+            text-align: center; line-height: 1.2;
+            margin: 0 auto 1rem;
+        }
+        .certificate-title {
+            font-family: 'Source Serif 4', serif;
+            font-size: 1.75rem; color: var(--primary-red);
+            margin: 0; text-transform: uppercase; letter-spacing: 0.1em;
+        }
+        .certificate-subtitle { font-size: 1rem; color: var(--text-secondary); margin-top: 0.5rem; }
+        .certificate-body { margin: 2rem 0; }
+        .certificate-body p { font-size: 1.125rem; margin-bottom: 1rem; }
+        .certificate-name-input {
+            font-family: 'Source Serif 4', serif;
+            font-size: 1.25rem; font-weight: 600;
+            border: none; border-bottom: 2px solid var(--primary-gray);
+            padding: 0.5rem 2rem; text-align: center;
+            background: transparent; width: 80%; max-width: 400px;
+        }
+        .certificate-name-input:focus { outline: none; border-bottom-color: var(--primary-red); }
+        .certificate-details { margin: 2rem 0; padding: 1rem; background: var(--light-gray); border-radius: 8px; }
+        .certificate-stats { display: flex; justify-content: center; gap: 3rem; margin-bottom: 1rem; flex-wrap: wrap; }
+        .stat-item { text-align: center; }
+        .stat-value { font-size: 1.75rem; font-weight: 700; color: var(--primary-red); }
+        .stat-label { font-size: 0.75rem; color: var(--text-secondary); text-transform: uppercase; }
+        .certificate-date { font-size: 0.875rem; color: var(--text-secondary); }
+        .download-cert-btn {
+            display: inline-flex; align-items: center; gap: 0.5rem;
+            margin-top: 2rem; padding: 1rem 2rem;
+            background: var(--primary-red); color: white;
+            border: none; border-radius: 8px;
+            font-size: 1rem; font-weight: 600; cursor: pointer;
+        }
+        .download-cert-btn:hover { background: var(--primary-red-dark); }
+        @media print {
+            body { background: white; }
+            .sidebar, .nav-buttons, .download-cert-btn, .main-content > *:not(#certificate-screen) { display: none !important; }
+            #certificate-screen { display: block !important; }
+            .certificate-container { border-width: 4px; box-shadow: none; }
+        }
+        @media (max-width: 640px) {
+            .main-content { padding: 1rem; }
+            .card { padding: 1.25rem; }
+            .patient-header { flex-direction: column; text-align: center; }
+            .vitals-grid { grid-template-columns: repeat(2, 1fr); }
+            .certificate-container { padding: 1.5rem; }
+            .certificate-stats { flex-direction: column; gap: 1rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <main class="main-content" role="main">
+            <!-- INTRO SCREEN -->
+            <section id="intro-screen" class="screen active" aria-labelledby="intro-title">
+                <div class="header">
+                    <div class="logo-container">
+                        <div class="logo" aria-hidden="true">UL<br>DMSc</div>
+                        <div class="institution-name">
+                            <h2>University of Lynchburg</h2>
+                            <p>Doctor of Medical Science Program</p>
+                        </div>
+                    </div>
+                    <h1 id="intro-title">Acute Cardiac Events: Clinical Decision Simulation</h1>
+                    <p style="color: var(--text-secondary); font-size: 1.125rem;">Critical Care Medicine II — Interactive Case Studies</p>
+                </div>
+                <div class="card">
+                    <div class="intro-section">
+                        <h3>Overview</h3>
+                        <p>This interactive simulation presents three distinct clinical scenarios involving acute cardiac events in the ICU setting. You will evaluate patients presenting with elevated cardiac biomarkers and make critical decisions regarding workup and management. Each decision leads to realistic clinical consequences, helping you develop clinical reasoning skills in a safe learning environment.</p>
+                    </div>
+                    <div class="intro-section">
+                        <h3>Learning Objectives</h3>
+                        <ul class="objectives-list">
+                            <li><strong>Analyze</strong> clinical presentations to differentiate between Type 1 MI, Type 2 MI, and non-ischemic myocardial injury <span class="bloom-tag">Analysis</span></li>
+                            <li><strong>Evaluate</strong> appropriate diagnostic workup selection for patients with elevated troponin <span class="bloom-tag">Evaluation</span></li>
+                            <li><strong>Apply</strong> evidence-based management strategies for acute coronary syndromes <span class="bloom-tag">Application</span></li>
+                            <li><strong>Synthesize</strong> clinical data including biomarkers, EKG findings, and imaging to guide treatment <span class="bloom-tag">Synthesis</span></li>
+                            <li><strong>Predict</strong> consequences of clinical decisions and their impact on patient outcomes <span class="bloom-tag">Evaluation</span></li>
+                        </ul>
+                    </div>
+                    <div class="intro-section">
+                        <h3>Instructions</h3>
+                        <p>Select a case below to begin. Read each clinical scenario carefully, review the patient data, and make your clinical decisions. Some steps will require you to select multiple items (such as lab tests). Your choices determine the clinical pathway and patient outcomes. Complete all three cases to generate your certificate of completion.</p>
+                    </div>
+                </div>
+                <h2>Select a Case to Begin</h2>
+                <div class="case-grid">
+                    <div class="case-card" tabindex="0" onclick="startCase(1)" onkeypress="if(event.key==='Enter')startCase(1)" id="case1-card">
+                        <div class="case-number">1</div>
+                        <h4>The Septic Patient</h4>
+                        <p class="case-preview">68-year-old male transferred to ICU with pneumonia, hypotension, and elevated troponin. Is this ACS or something else?</p>
+                        <span class="case-tag">Type 2 MI vs ACS</span>
+                    </div>
+                    <div class="case-card" tabindex="0" onclick="startCase(2)" onkeypress="if(event.key==='Enter')startCase(2)" id="case2-card">
+                        <div class="case-number">2</div>
+                        <h4>The Classic Presentation</h4>
+                        <p class="case-preview">55-year-old female with sudden onset crushing chest pain radiating to the jaw. Time is muscle.</p>
+                        <span class="case-tag">STEMI Management</span>
+                    </div>
+                    <div class="case-card" tabindex="0" onclick="startCase(3)" onkeypress="if(event.key==='Enter')startCase(3)" id="case3-card">
+                        <div class="case-number">3</div>
+                        <h4>The Post-Op Complication</h4>
+                        <p class="case-preview">72-year-old male, POD 2 from hip replacement, develops chest discomfort and troponin elevation.</p>
+                        <span class="case-tag">Perioperative MI</span>
+                    </div>
+                </div>
+                <div id="completion-status" style="margin-top: 2rem; text-align: center; display: none;">
+                    <p style="color: var(--success-green); font-weight: 600;"><span id="completed-count">0</span>/3 Cases Completed</p>
+                </div>
+            </section>
+
+            <!-- CASE 1: SEPTIC PATIENT -->
+            <section id="case1-start" class="screen">
+                <div class="progress-bar">
+                    <span class="progress-label">Case 1</span>
+                    <div class="progress-step active"></div>
+                    <div class="progress-step"></div>
+                    <div class="progress-step"></div>
+                    <div class="progress-step"></div>
+                </div>
+                <div class="card">
+                    <div class="patient-header">
+                        <div class="patient-avatar">RJ</div>
+                        <div class="patient-info">
+                            <h3>Robert Johnson</h3>
+                            <p class="patient-demographics">68-year-old Male • ICU Transfer • Day 3 of Admission</p>
+                        </div>
+                    </div>
+                    <h2>Initial Presentation</h2>
+                    <p>Mr. Johnson is a 68-year-old male transferred to the ICU from the medical floor for worsening hypotension and increasing oxygen requirements. He was admitted 2 days ago for community-acquired pneumonia. PMH: HTN, HLD, T2DM.</p>
+                    <div class="clinical-note">
+                        <div class="clinical-note-label">Chief Complaint</div>
+                        <p>"I've been feeling weaker and my breathing is getting worse. I don't have any chest pain."</p>
+                    </div>
+                    <h3>Vital Signs</h3>
+                    <div class="vitals-grid">
+                        <div class="vital-item"><div class="vital-label">BP</div><div class="vital-value abnormal">82/48</div></div>
+                        <div class="vital-item"><div class="vital-label">HR</div><div class="vital-value abnormal">118</div></div>
+                        <div class="vital-item"><div class="vital-label">RR</div><div class="vital-value abnormal">28</div></div>
+                        <div class="vital-item"><div class="vital-label">Temp</div><div class="vital-value abnormal">39.2°C</div></div>
+                        <div class="vital-item"><div class="vital-label">SpO₂</div><div class="vital-value abnormal">89% 6L</div></div>
+                        <div class="vital-item"><div class="vital-label">MAP</div><div class="vital-value abnormal">59</div></div>
+                    </div>
+                    <div class="ekg-box">
+                        <div class="ekg-label">12-Lead EKG</div>
+                        <div class="ekg-findings">Sinus tachycardia 118 bpm • No ST elevation or depression • Normal T-waves • No Q waves • QTc 442ms</div>
+                    </div>
+                    <div class="decision-prompt"><strong>Clinical Question:</strong> What is your initial priority?</div>
+                    <div class="decision-buttons">
+                        <button class="decision-btn" onclick="goToScreen('case1-labs')"><span class="decision-letter">A</span>Order comprehensive labs to evaluate for sepsis and cardiac injury</button>
+                        <button class="decision-btn" onclick="goToScreen('case1-cath-early')"><span class="decision-letter">B</span>Activate cardiac catheterization lab immediately</button>
+                        <button class="decision-btn" onclick="goToScreen('case1-fluids-only')"><span class="decision-letter">C</span>Administer IV fluids and antibiotics only</button>
+                    </div>
+                </div>
+            </section>
+
+            <section id="case1-cath-early" class="screen">
+                <div class="progress-bar"><span class="progress-label">Case 1</span><div class="progress-step completed"></div><div class="progress-step active"></div><div class="progress-step"></div><div class="progress-step"></div></div>
+                <div class="card">
+                    <div class="patient-header"><div class="patient-avatar">RJ</div><div class="patient-info"><h3>Robert Johnson</h3><p class="patient-demographics">Cardiac Cath Lab Review</p></div></div>
+                    <div class="feedback-box feedback-suboptimal">
+                        <div class="feedback-title">⚠️ Resource Utilization Concern</div>
+                        <p>The interventional cardiologist reviews the case: "EKG shows no ischemic changes—sinus tachycardia only. Patient is hypotensive with fever and signs of sepsis. Let's get labs first before bringing him to the lab."</p>
+                    </div>
+                    <p>Without evidence of STEMI or high-risk NSTEMI features, immediate catheterization is not indicated. The team recommends completing the diagnostic workup.</p>
+                    <div class="decision-buttons"><button class="decision-btn" onclick="goToScreen('case1-labs')"><span class="decision-letter">→</span>Continue to Laboratory Workup</button></div>
+                </div>
+            </section>
+
+            <section id="case1-fluids-only" class="screen">
+                <div class="progress-bar"><span class="progress-label">Case 1</span><div class="progress-step completed"></div><div class="progress-step active"></div><div class="progress-step"></div><div class="progress-step"></div></div>
+                <div class="card">
+                    <div class="patient-header"><div class="patient-avatar">RJ</div><div class="patient-info"><h3>Robert Johnson</h3><p class="patient-demographics">4 Hours Later</p></div></div>
+                    <div class="feedback-box feedback-adverse">
+                        <div class="feedback-title">⛔ Clinical Deterioration</div>
+                        <p>After 2L crystalloid and antibiotics, the patient develops worsening respiratory distress. BP 78/42, HR 132, SpO₂ 84% on HFNC. New T-wave inversions on telemetry.</p>
+                    </div>
+                    <p>By not evaluating for cardiac involvement, you missed the opportunity to identify myocardial injury and optimize oxygen delivery. The patient is now in cardiogenic shock superimposed on septic shock.</p>
+                    <div class="decision-buttons"><button class="decision-btn" onclick="goToScreen('case1-labs')"><span class="decision-letter">→</span>Proceed to Emergency Workup</button></div>
+                </div>
+            </section>
+
+            <section id="case1-labs" class="screen">
+                <div class="progress-bar"><span class="progress-label">Case 1</span><div class="progress-step completed"></div><div class="progress-step active"></div><div class="progress-step"></div><div class="progress-step"></div></div>
+                <div class="card">
+                    <div class="patient-header"><div class="patient-avatar">RJ</div><div class="patient-info"><h3>Robert Johnson</h3><p class="patient-demographics">Laboratory Orders</p></div></div>
+                    <h2>Select Diagnostic Tests</h2>
+                    <p>Select all tests you wish to order to differentiate between primary cardiac pathology and secondary myocardial injury.</p>
+                    <div class="lab-selection-container">
+                        <div class="lab-selection-header">
+                            <h4>📋 Select All That Apply</h4>
+                            <p>Choose tests that will best establish a diagnosis and guide management.</p>
+                        </div>
+                        <div class="lab-options-grid" id="case1-lab-options">
+                            <div class="lab-option" onclick="toggleLabOption(this,'case1')"><input type="checkbox" id="c1-trop"><label>hs-Troponin (serial)</label></div>
+                            <div class="lab-option" onclick="toggleLabOption(this,'case1')"><input type="checkbox" id="c1-bnp"><label>BNP / NT-proBNP</label></div>
+                            <div class="lab-option" onclick="toggleLabOption(this,'case1')"><input type="checkbox" id="c1-lactate"><label>Lactate</label></div>
+                            <div class="lab-option" onclick="toggleLabOption(this,'case1')"><input type="checkbox" id="c1-procal"><label>Procalcitonin</label></div>
+                            <div class="lab-option" onclick="toggleLabOption(this,'case1')"><input type="checkbox" id="c1-cbc"><label>CBC with Diff</label></div>
+                            <div class="lab-option" onclick="toggleLabOption(this,'case1')"><input type="checkbox" id="c1-cmp"><label>CMP</label></div>
+                            <div class="lab-option" onclick="toggleLabOption(this,'case1')"><input type="checkbox" id="c1-abg"><label>ABG</label></div>
+                            <div class="lab-option" onclick="toggleLabOption(this,'case1')"><input type="checkbox" id="c1-coags"><label>PT/INR, PTT</label></div>
+                            <div class="lab-option" onclick="toggleLabOption(this,'case1')"><input type="checkbox" id="c1-lipid"><label>Lipid Panel</label></div>
+                            <div class="lab-option" onclick="toggleLabOption(this,'case1')"><input type="checkbox" id="c1-tsh"><label>TSH</label></div>
+                            <div class="lab-option" onclick="toggleLabOption(this,'case1')"><input type="checkbox" id="c1-echo"><label>Bedside Echo</label></div>
+                            <div class="lab-option" onclick="toggleLabOption(this,'case1')"><input type="checkbox" id="c1-cultures"><label>Blood Cultures x2</label></div>
+                        </div>
+                    </div>
+                    <button class="submit-labs-btn" id="case1-submit" onclick="evaluateCase1Labs()" disabled>Submit Lab Orders</button>
+                </div>
+            </section>
+
+            <section id="case1-labs-results" class="screen">
+                <div class="progress-bar"><span class="progress-label">Case 1</span><div class="progress-step completed"></div><div class="progress-step completed"></div><div class="progress-step active"></div><div class="progress-step"></div></div>
+                <div class="card">
+                    <div class="patient-header"><div class="patient-avatar">RJ</div><div class="patient-info"><h3>Robert Johnson</h3><p class="patient-demographics">Results Available</p></div></div>
+                    <div class="feedback-box feedback-optimal" id="case1-lab-feedback">
+                        <div class="feedback-title">✓ Comprehensive Workup</div>
+                        <p>Good selection. You ordered key tests to differentiate Type 1 MI from Type 2 MI/demand ischemia.</p>
+                    </div>
+                    <h3>Laboratory Results</h3>
+                    <div class="lab-results">
+                        <div class="lab-item"><span class="lab-name">hs-Troponin I (initial)</span><span class="lab-value high">0.89 ng/mL (nl &lt;0.04)</span></div>
+                        <div class="lab-item"><span class="lab-name">hs-Troponin I (3h)</span><span class="lab-value high">0.94 ng/mL (Δ +5%)</span></div>
+                        <div class="lab-item"><span class="lab-name">BNP</span><span class="lab-value high">620 pg/mL</span></div>
+                        <div class="lab-item"><span class="lab-name">Lactate</span><span class="lab-value high">4.8 mmol/L</span></div>
+                        <div class="lab-item"><span class="lab-name">Procalcitonin</span><span class="lab-value high">8.4 ng/mL</span></div>
+                        <div class="lab-item"><span class="lab-name">WBC</span><span class="lab-value high">18.2 x10⁹/L</span></div>
+                        <div class="lab-item"><span class="lab-name">Creatinine</span><span class="lab-value high">2.1 mg/dL (baseline 1.0)</span></div>
+                    </div>
+                    <div class="clinical-note">
+                        <div class="clinical-note-label">Bedside Echo</div>
+                        <p>LVEF 35-40% (globally reduced), no regional wall motion abnormalities. RV mildly dilated. IVC plethoric &lt;50% variation.</p>
+                    </div>
+                    <div class="decision-prompt"><strong>Interpretation:</strong> What is the most likely diagnosis?</div>
+                    <div class="decision-buttons">
+                        <button class="decision-btn" onclick="goToScreen('case1-type2-correct')"><span class="decision-letter">A</span>Type 2 MI secondary to sepsis-induced supply/demand mismatch</button>
+                        <button class="decision-btn" onclick="goToScreen('case1-type1-wrong')"><span class="decision-letter">B</span>Type 1 MI requiring anticoagulation and cath</button>
+                        <button class="decision-btn" onclick="goToScreen('case1-myocarditis')"><span class="decision-letter">C</span>Viral myocarditis from respiratory infection</button>
+                    </div>
+                </div>
+            </section>
+
+            <section id="case1-type1-wrong" class="screen">
+                <div class="progress-bar"><span class="progress-label">Case 1</span><div class="progress-step completed"></div><div class="progress-step completed"></div><div class="progress-step active"></div><div class="progress-step"></div></div>
+                <div class="card">
+                    <div class="patient-header"><div class="patient-avatar">RJ</div><div class="patient-info"><h3>Robert Johnson</h3><p class="patient-demographics">Cardiology Review</p></div></div>
+                    <div class="feedback-box feedback-adverse">
+                        <div class="feedback-title">⛔ Diagnostic Error</div>
+                        <p>Cardiology disagrees: "No ischemic EKG changes, minimal troponin delta, global dysfunction without focal wall motion abnormalities. This is septic cardiomyopathy, not ACS."</p>
+                    </div>
+                    <p><strong>Type 1 MI features:</strong> Dynamic EKG changes, significant troponin rise/fall (≥20%), regional wall motion abnormalities, typical symptoms.</p>
+                    <p><strong>Type 2 MI features:</strong> Stable troponin, non-ischemic EKG, global dysfunction, identifiable stressor.</p>
+                    <div class="decision-buttons"><button class="decision-btn" onclick="goToScreen('case1-type2-correct')"><span class="decision-letter">→</span>Reconsider Diagnosis</button></div>
+                </div>
+            </section>
+
+            <section id="case1-myocarditis" class="screen">
+                <div class="progress-bar"><span class="progress-label">Case 1</span><div class="progress-step completed"></div><div class="progress-step completed"></div><div class="progress-step active"></div><div class="progress-step"></div></div>
+                <div class="card">
+                    <div class="patient-header"><div class="patient-avatar">RJ</div><div class="patient-info"><h3>Robert Johnson</h3><p class="patient-demographics">Differential Review</p></div></div>
+                    <div class="feedback-box feedback-suboptimal">
+                        <div class="feedback-title">⚠️ Less Likely Diagnosis</div>
+                        <p>While myocarditis should be considered, this presentation favors septic cardiomyopathy/Type 2 MI.</p>
+                    </div>
+                    <p><strong>Why myocarditis is less likely:</strong> Patient demographics (typically younger), severe sepsis is dominant process, elevated procalcitonin suggests bacterial etiology.</p>
+                    <div class="decision-buttons"><button class="decision-btn" onclick="goToScreen('case1-type2-correct')"><span class="decision-letter">→</span>Reconsider Diagnosis</button></div>
+                </div>
+            </section>
+
+            <section id="case1-type2-correct" class="screen">
+                <div class="progress-bar"><span class="progress-label">Case 1</span><div class="progress-step completed"></div><div class="progress-step completed"></div><div class="progress-step completed"></div><div class="progress-step active"></div></div>
+                <div class="card">
+                    <div class="patient-header"><div class="patient-avatar">RJ</div><div class="patient-info"><h3>Robert Johnson</h3><p class="patient-demographics">Management Phase</p></div></div>
+                    <div class="feedback-box feedback-optimal">
+                        <div class="feedback-title">✓ Correct Diagnosis</div>
+                        <p>Excellent reasoning. This is <strong>Type 2 MI</strong>—myocardial injury from supply/demand mismatch in severe sepsis.</p>
+                    </div>
+                    <p><strong>Supporting evidence:</strong> Stable troponin delta (&lt;20%), non-ischemic EKG, global LV dysfunction without regional abnormalities, elevated sepsis markers.</p>
+                    <div class="decision-prompt"><strong>Management:</strong> What is the appropriate treatment?</div>
+                    <div class="decision-buttons">
+                        <button class="decision-btn" onclick="goToScreen('case1-sepsis-mgmt')"><span class="decision-letter">A</span>Aggressive sepsis management: vasopressors, echo-guided fluids, troponin monitoring</button>
+                        <button class="decision-btn" onclick="goToScreen('case1-acs-mgmt-wrong')"><span class="decision-letter">B</span>Initiate DAPT, anticoagulation, cardiology consult for cath</button>
+                        <button class="decision-btn" onclick="goToScreen('case1-conservative-wrong')"><span class="decision-letter">C</span>Continue antibiotics only; troponin will resolve with infection</button>
+                    </div>
+                </div>
+            </section>
+
+            <section id="case1-acs-mgmt-wrong" class="screen">
+                <div class="progress-bar"><span class="progress-label">Case 1</span><div class="progress-step completed"></div><div class="progress-step completed"></div><div class="progress-step completed"></div><div class="progress-step active"></div></div>
+                <div class="card">
+                    <div class="patient-header"><div class="patient-avatar">RJ</div><div class="patient-info"><h3>Robert Johnson</h3><p class="patient-demographics">Complication</p></div></div>
+                    <div class="feedback-box feedback-adverse">
+                        <div class="feedback-title">⛔ Adverse Event</div>
+                        <p>After initiating DAPT and heparin, patient develops bloody sputum and 2g/dL hemoglobin drop. GI consult for possible upper GI bleed.</p>
+                    </div>
+                    <p>Anticoagulation in septic patients carries significant bleeding risk. In Type 2 MI, priority is treating the underlying condition—not empiric ACS therapy.</p>
+                    <div class="decision-buttons"><button class="decision-btn" onclick="goToScreen('case1-sepsis-mgmt')"><span class="decision-letter">→</span>Discontinue anticoagulation, focus on sepsis</button></div>
+                </div>
+            </section>
+
+            <section id="case1-conservative-wrong" class="screen">
+                <div class="progress-bar"><span class="progress-label">Case 1</span><div class="progress-step completed"></div><div class="progress-step completed"></div><div class="progress-step completed"></div><div class="progress-step active"></div></div>
+                <div class="card">
+                    <div class="patient-header"><div class="patient-avatar">RJ</div><div class="patient-info"><h3>Robert Johnson</h3><p class="patient-demographics">Clinical Deterioration</p></div></div>
+                    <div class="feedback-box feedback-adverse">
+                        <div class="feedback-title">⛔ Clinical Deterioration</div>
+                        <p>Without vasopressor support, patient develops progressive hypotension. Lactate rises to 6.2 mmol/L. Emergent intubation required.</p>
+                    </div>
+                    <p>Septic shock with cardiomyopathy requires aggressive hemodynamic support. Target MAP ≥65 mmHg with norepinephrine first-line.</p>
+                    <div class="decision-buttons"><button class="decision-btn" onclick="goToScreen('case1-sepsis-mgmt')"><span class="decision-letter">→</span>Initiate appropriate resuscitation</button></div>
+                </div>
+            </section>
+
+            <section id="case1-sepsis-mgmt" class="screen">
+                <div class="progress-bar"><span class="progress-label">Case 1</span><div class="progress-step completed"></div><div class="progress-step completed"></div><div class="progress-step completed"></div><div class="progress-step completed"></div></div>
+                <div class="card">
+                    <div class="patient-header"><div class="patient-avatar">RJ</div><div class="patient-info"><h3>Robert Johnson</h3><p class="patient-demographics">48 Hours Later</p></div></div>
+                    <div class="feedback-box feedback-optimal">
+                        <div class="feedback-title">✓ Excellent Management</div>
+                        <p>By focusing on underlying sepsis while monitoring cardiac function, you addressed the root cause of myocardial injury.</p>
+                    </div>
+                    <h3>Clinical Course</h3>
+                    <p>With norepinephrine for MAP support, echo-guided fluid resuscitation, and appropriate antibiotics, Mr. Johnson improved significantly.</p>
+                    <div class="vitals-grid">
+                        <div class="vital-item"><div class="vital-label">BP</div><div class="vital-value normal">118/72</div></div>
+                        <div class="vital-item"><div class="vital-label">HR</div><div class="vital-value normal">84</div></div>
+                        <div class="vital-item"><div class="vital-label">Lactate</div><div class="vital-value normal">1.4</div></div>
+                        <div class="vital-item"><div class="vital-label">Troponin</div><div class="vital-value">0.32 ↓</div></div>
+                    </div>
+                    <div class="clinical-note"><div class="clinical-note-label">Repeat Echo</div><p>LVEF improved to 50-55%. RV function normalized.</p></div>
+                    <div class="nav-buttons"><button class="nav-btn nav-btn-primary" onclick="goToScreen('case1-summary')">View Case Summary</button></div>
+                </div>
+            </section>
+
+            <section id="case1-summary" class="screen">
+                <div class="card">
+                    <h2>Case 1 Summary: The Septic Patient</h2>
+                    <div class="case-summary">
+                        <h3>Key Takeaways</h3>
+                        <ul class="key-takeaways">
+                            <li><strong>Type 2 MI</strong> results from supply/demand mismatch without primary plaque rupture</li>
+                            <li><strong>Troponin kinetics:</strong> Type 1 MI shows ≥20% rise/fall; Type 2 shows stable/slow trending</li>
+                            <li><strong>EKG changes</strong> favor Type 1 MI; non-ischemic EKG suggests Type 2</li>
+                            <li><strong>Echo:</strong> Global dysfunction = septic cardiomyopathy; Regional = ACS</li>
+                            <li><strong>Treatment</strong> for Type 2 MI focuses on underlying cause, not ACS therapy</li>
+                            <li><strong>Anticoagulation</strong> in Type 2 MI can cause harm without benefit</li>
+                        </ul>
+                        <h3>Final Diagnosis</h3>
+                        <div class="clinical-note"><div class="clinical-note-label">Diagnosis</div><p>Septic shock secondary to CAP with Type 2 MI (sepsis-induced myocardial dysfunction). LVEF recovered with treatment.</p></div>
+                    </div>
+                    <div class="nav-buttons"><button class="nav-btn nav-btn-primary" onclick="completeCase(1)">Return to Case Selection</button></div>
+                </div>
+            </section>
+            <!-- CASE 2: STEMI -->
+            <section id="case2-start" class="screen">
+                <div class="progress-bar"><span class="progress-label">Case 2</span><div class="progress-step active"></div><div class="progress-step"></div><div class="progress-step"></div><div class="progress-step"></div></div>
+                <div class="card">
+                    <div class="patient-header">
+                        <div class="patient-avatar">MM</div>
+                        <div class="patient-info"><h3>Maria Martinez</h3><p class="patient-demographics">55-year-old Female • ED Arrival</p></div>
+                    </div>
+                    <h2>Initial Presentation</h2>
+                    <p>Ms. Martinez arrives via EMS with sudden onset crushing substernal chest pain that began 45 minutes ago. Pain radiates to left arm and jaw. She is diaphoretic and anxious. PMH: HTN, HLD, 25 pack-year smoking (quit 3 years ago). Father had MI at 58.</p>
+                    <div class="clinical-note"><div class="clinical-note-label">Chief Complaint</div><p>"This is the worst pain I've ever felt. Something is terribly wrong."</p></div>
+                    <div class="vitals-grid">
+                        <div class="vital-item"><div class="vital-label">BP</div><div class="vital-value abnormal">168/102</div></div>
+                        <div class="vital-item"><div class="vital-label">HR</div><div class="vital-value abnormal">108</div></div>
+                        <div class="vital-item"><div class="vital-label">RR</div><div class="vital-value">20</div></div>
+                        <div class="vital-item"><div class="vital-label">Temp</div><div class="vital-value normal">37.0°C</div></div>
+                        <div class="vital-item"><div class="vital-label">SpO₂</div><div class="vital-value">96% RA</div></div>
+                    </div>
+                    <div class="ekg-box">
+                        <div class="ekg-label">12-Lead EKG</div>
+                        <div class="ekg-findings">Sinus tachycardia 108 bpm • <strong>ST-elevation V1-V4 (2-4mm)</strong> • <strong>Reciprocal ST-depression II, III, aVF</strong> • No Q waves yet</div>
+                    </div>
+                    <div class="decision-prompt"><strong>Critical Decision:</strong> What is your immediate priority?</div>
+                    <div class="decision-buttons">
+                        <button class="decision-btn" onclick="goToScreen('case2-activate-cath')"><span class="decision-letter">A</span>Activate cath lab immediately for primary PCI</button>
+                        <button class="decision-btn" onclick="goToScreen('case2-wait-trop')"><span class="decision-letter">B</span>Wait for troponin results before deciding</button>
+                        <button class="decision-btn" onclick="goToScreen('case2-lytics')"><span class="decision-letter">C</span>Administer thrombolytics in ED</button>
+                    </div>
+                </div>
+            </section>
+
+            <section id="case2-wait-trop" class="screen">
+                <div class="progress-bar"><span class="progress-label">Case 2</span><div class="progress-step completed"></div><div class="progress-step active"></div><div class="progress-step"></div><div class="progress-step"></div></div>
+                <div class="card">
+                    <div class="patient-header"><div class="patient-avatar">MM</div><div class="patient-info"><h3>Maria Martinez</h3><p class="patient-demographics">60 Minutes Later</p></div></div>
+                    <div class="feedback-box feedback-adverse">
+                        <div class="feedback-title">⛔ Critical Delay</div>
+                        <p>While waiting for troponin, the patient develops ventricular fibrillation requiring defibrillation. After ROSC, EKG shows evolving anterior STEMI with new Q waves.</p>
+                    </div>
+                    <p><strong>Time is Muscle:</strong> STEMI is a clinical and EKG diagnosis. Troponin may be normal early and should never delay reperfusion. Every 30-minute delay increases mortality.</p>
+                    <div class="decision-buttons"><button class="decision-btn" onclick="goToScreen('case2-activate-cath')"><span class="decision-letter">→</span>Emergency Cath Lab Activation</button></div>
+                </div>
+            </section>
+
+            <section id="case2-lytics" class="screen">
+                <div class="progress-bar"><span class="progress-label">Case 2</span><div class="progress-step completed"></div><div class="progress-step active"></div><div class="progress-step"></div><div class="progress-step"></div></div>
+                <div class="card">
+                    <div class="patient-header"><div class="patient-avatar">MM</div><div class="patient-info"><h3>Maria Martinez</h3><p class="patient-demographics">Treatment Decision</p></div></div>
+                    <div class="feedback-box feedback-suboptimal">
+                        <div class="feedback-title">⚠️ Suboptimal Choice</div>
+                        <p>Thrombolytics are reserved for STEMI when PCI cannot be achieved within 120 minutes. Your facility has 24/7 cath lab with expected door-to-balloon &lt;90 minutes. Primary PCI is preferred.</p>
+                    </div>
+                    <p>Lytics achieve TIMI 3 flow in only 50-60% of cases vs >90% with PCI. They also carry higher bleeding risk including intracranial hemorrhage.</p>
+                    <div class="decision-buttons"><button class="decision-btn" onclick="goToScreen('case2-activate-cath')"><span class="decision-letter">→</span>Proceed with Primary PCI</button></div>
+                </div>
+            </section>
+
+            <section id="case2-activate-cath" class="screen">
+                <div class="progress-bar"><span class="progress-label">Case 2</span><div class="progress-step completed"></div><div class="progress-step active"></div><div class="progress-step"></div><div class="progress-step"></div></div>
+                <div class="card">
+                    <div class="patient-header"><div class="patient-avatar">MM</div><div class="patient-info"><h3>Maria Martinez</h3><p class="patient-demographics">Cath Lab Activated</p></div></div>
+                    <div class="feedback-box feedback-optimal">
+                        <div class="feedback-title">✓ Correct: Time is Muscle</div>
+                        <p>With ST-elevation and classic symptoms, STEMI is diagnosed. Primary PCI is preferred when door-to-balloon &lt;90 minutes achievable.</p>
+                    </div>
+                    <div class="decision-prompt"><strong>Adjunctive Therapy:</strong> Select all medications to administer now.</div>
+                    <div class="lab-selection-container">
+                        <div class="lab-selection-header"><h4>📋 Select All That Apply</h4><p>Choose appropriate adjunctive therapies for STEMI.</p></div>
+                        <div class="lab-options-grid" id="case2-med-options">
+                            <div class="lab-option" onclick="toggleLabOption(this,'case2')"><input type="checkbox" id="c2-asa"><label>Aspirin 325mg chewed</label></div>
+                            <div class="lab-option" onclick="toggleLabOption(this,'case2')"><input type="checkbox" id="c2-p2y12"><label>P2Y12 inhibitor (Ticagrelor/Plavix)</label></div>
+                            <div class="lab-option" onclick="toggleLabOption(this,'case2')"><input type="checkbox" id="c2-heparin"><label>Heparin IV</label></div>
+                            <div class="lab-option" onclick="toggleLabOption(this,'case2')"><input type="checkbox" id="c2-ntg"><label>Nitroglycerin SL</label></div>
+                            <div class="lab-option" onclick="toggleLabOption(this,'case2')"><input type="checkbox" id="c2-morphine"><label>Morphine IV</label></div>
+                            <div class="lab-option" onclick="toggleLabOption(this,'case2')"><input type="checkbox" id="c2-bb"><label>Metoprolol</label></div>
+                            <div class="lab-option" onclick="toggleLabOption(this,'case2')"><input type="checkbox" id="c2-statin"><label>Atorvastatin 80mg</label></div>
+                            <div class="lab-option" onclick="toggleLabOption(this,'case2')"><input type="checkbox" id="c2-tpa"><label>tPA (Alteplase)</label></div>
+                        </div>
+                    </div>
+                    <button class="submit-labs-btn" id="case2-submit" onclick="evaluateCase2Meds()" disabled>Submit Medication Orders</button>
+                </div>
+            </section>
+
+            <section id="case2-meds-results" class="screen">
+                <div class="progress-bar"><span class="progress-label">Case 2</span><div class="progress-step completed"></div><div class="progress-step completed"></div><div class="progress-step active"></div><div class="progress-step"></div></div>
+                <div class="card">
+                    <div class="patient-header"><div class="patient-avatar">MM</div><div class="patient-info"><h3>Maria Martinez</h3><p class="patient-demographics">Cath Lab</p></div></div>
+                    <div class="feedback-box" id="case2-med-feedback"><div class="feedback-title">Medication Review</div><p id="case2-med-message"></p></div>
+                    <h3>Catheterization Findings</h3>
+                    <div class="clinical-note"><div class="clinical-note-label">Angiography Report</div><p>100% occlusion of proximal LAD (culprit). 70% stenosis mid-RCA. Successful PCI to LAD with drug-eluting stent. TIMI 3 flow restored. Door-to-balloon time: 58 minutes.</p></div>
+                    <h3>Post-PCI Status</h3>
+                    <div class="vitals-grid">
+                        <div class="vital-item"><div class="vital-label">BP</div><div class="vital-value normal">128/78</div></div>
+                        <div class="vital-item"><div class="vital-label">HR</div><div class="vital-value normal">76</div></div>
+                        <div class="vital-item"><div class="vital-label">Pain</div><div class="vital-value normal">Resolved</div></div>
+                        <div class="vital-item"><div class="vital-label">ST changes</div><div class="vital-value normal">Resolving</div></div>
+                    </div>
+                    <div class="decision-prompt"><strong>Post-PCI Management:</strong> What is the appropriate discharge plan?</div>
+                    <div class="decision-buttons">
+                        <button class="decision-btn" onclick="goToScreen('case2-optimal-discharge')"><span class="decision-letter">A</span>DAPT (ASA + P2Y12) x12 months, high-intensity statin, beta-blocker, ACEi, cardiac rehab</button>
+                        <button class="decision-btn" onclick="goToScreen('case2-short-dapt')"><span class="decision-letter">B</span>ASA only, moderate-intensity statin, follow-up in 6 months</button>
+                        <button class="decision-btn" onclick="goToScreen('case2-no-rehab')"><span class="decision-letter">C</span>DAPT x1 month, statin PRN, no cardiac rehab needed</button>
+                    </div>
+                </div>
+            </section>
+
+            <section id="case2-short-dapt" class="screen">
+                <div class="progress-bar"><span class="progress-label">Case 2</span><div class="progress-step completed"></div><div class="progress-step completed"></div><div class="progress-step completed"></div><div class="progress-step active"></div></div>
+                <div class="card">
+                    <div class="patient-header"><div class="patient-avatar">MM</div><div class="patient-info"><h3>Maria Martinez</h3><p class="patient-demographics">3 Weeks Post-Discharge</p></div></div>
+                    <div class="feedback-box feedback-adverse">
+                        <div class="feedback-title">⛔ Stent Thrombosis</div>
+                        <p>Patient returns with recurrent chest pain and inferior STEMI. Cath shows acute stent thrombosis of LAD stent. Without dual antiplatelet therapy, stent thrombosis risk is dramatically increased.</p>
+                    </div>
+                    <p>Post-STEMI with DES requires minimum 12 months DAPT to prevent stent thrombosis. Premature discontinuation is the leading cause of stent thrombosis.</p>
+                    <div class="decision-buttons"><button class="decision-btn" onclick="goToScreen('case2-optimal-discharge')"><span class="decision-letter">→</span>Review Optimal Management</button></div>
+                </div>
+            </section>
+
+            <section id="case2-no-rehab" class="screen">
+                <div class="progress-bar"><span class="progress-label">Case 2</span><div class="progress-step completed"></div><div class="progress-step completed"></div><div class="progress-step completed"></div><div class="progress-step active"></div></div>
+                <div class="card">
+                    <div class="patient-header"><div class="patient-avatar">MM</div><div class="patient-info"><h3>Maria Martinez</h3><p class="patient-demographics">6 Month Follow-up</p></div></div>
+                    <div class="feedback-box feedback-suboptimal">
+                        <div class="feedback-title">⚠️ Suboptimal Outcomes</div>
+                        <p>Patient has gained weight, remains sedentary, and has poorly controlled risk factors. LDL is 142 mg/dL. She reports significant anxiety about exercise.</p>
+                    </div>
+                    <p><strong>Cardiac rehabilitation</strong> reduces mortality 20-30% post-MI through supervised exercise, risk factor modification, and psychosocial support. It's a Class I recommendation.</p>
+                    <div class="decision-buttons"><button class="decision-btn" onclick="goToScreen('case2-optimal-discharge')"><span class="decision-letter">→</span>Review Optimal Management</button></div>
+                </div>
+            </section>
+
+            <section id="case2-optimal-discharge" class="screen">
+                <div class="progress-bar"><span class="progress-label">Case 2</span><div class="progress-step completed"></div><div class="progress-step completed"></div><div class="progress-step completed"></div><div class="progress-step completed"></div></div>
+                <div class="card">
+                    <div class="patient-header"><div class="patient-avatar">MM</div><div class="patient-info"><h3>Maria Martinez</h3><p class="patient-demographics">1 Year Follow-up</p></div></div>
+                    <div class="feedback-box feedback-optimal">
+                        <div class="feedback-title">✓ Excellent Outcomes</div>
+                        <p>With comprehensive secondary prevention, Ms. Martinez has done remarkably well.</p>
+                    </div>
+                    <h3>1-Year Status</h3>
+                    <div class="lab-results">
+                        <div class="lab-item"><span class="lab-name">LDL Cholesterol</span><span class="lab-value normal">58 mg/dL</span></div>
+                        <div class="lab-item"><span class="lab-name">Blood Pressure</span><span class="lab-value normal">118/72 mmHg</span></div>
+                        <div class="lab-item"><span class="lab-name">LVEF (Echo)</span><span class="lab-value normal">50%</span></div>
+                        <div class="lab-item"><span class="lab-name">Cardiac Rehab</span><span class="lab-value normal">Completed</span></div>
+                        <div class="lab-item"><span class="lab-name">Functional Status</span><span class="lab-value normal">NYHA Class I</span></div>
+                    </div>
+                    <div class="nav-buttons"><button class="nav-btn nav-btn-primary" onclick="goToScreen('case2-summary')">View Case Summary</button></div>
+                </div>
+            </section>
+
+            <section id="case2-summary" class="screen">
+                <div class="card">
+                    <h2>Case 2 Summary: The Classic STEMI</h2>
+                    <div class="case-summary">
+                        <h3>Key Takeaways</h3>
+                        <ul class="key-takeaways">
+                            <li><strong>STEMI is a clinical/EKG diagnosis</strong>—don't wait for troponin</li>
+                            <li><strong>Time is muscle:</strong> Door-to-balloon &lt;90 min target; every 30 min delay increases mortality</li>
+                            <li><strong>Primary PCI</strong> preferred over lytics when available within 120 minutes</li>
+                            <li><strong>DAPT x12 months</strong> minimum after DES to prevent stent thrombosis</li>
+                            <li><strong>High-intensity statin</strong> for all ACS patients (target LDL &lt;70)</li>
+                            <li><strong>Cardiac rehabilitation</strong> reduces mortality 20-30% (Class I recommendation)</li>
+                            <li><strong>Secondary prevention:</strong> ASA, P2Y12, statin, BB, ACEi/ARB</li>
+                        </ul>
+                    </div>
+                    <div class="nav-buttons"><button class="nav-btn nav-btn-primary" onclick="completeCase(2)">Return to Case Selection</button></div>
+                </div>
+            </section>
+                        <p>Without any intervention, troponin continues to rise. Patient develops cardiogenic shock. Emergent cath now required in a much higher-risk setting.</p>
+                    </div>
+                    <p>While bleeding risk must be considered, completely avoiding intervention in Type 1 NSTEMI with ongoing ischemia often leads to worse outcomes than a carefully planned approach.</p>
+                    <div class="decision-buttons"><button class="decision-btn" onclick="goToScreen('case3-optimal-mgmt')"><span class="decision-letter">→</span>Review Optimal Approach</button></div>
+                </div>
+            </section>
+
+            <section id="case3-optimal-mgmt" class="screen">
+                <div class="progress-bar"><span class="progress-label">Case 3</span><div class="progress-step completed"></div><div class="progress-step completed"></div><div class="progress-step completed"></div><div class="progress-step completed"></div></div>
+                <div class="card">
+                    <div class="patient-header"><div class="patient-avatar">WC</div><div class="patient-info"><h3>William Chen</h3><p class="patient-demographics">Day 5 Post-Op</p></div></div>
+                    <div class="feedback-box feedback-optimal">
+                        <div class="feedback-title">✓ Excellent Management</div>
+                        <p>Through careful multidisciplinary coordination, Mr. Chen received appropriate care balancing cardiac and surgical risks.</p>
+                    </div>
+                    <h3>Clinical Course</h3>
+                    <p>After cardiology consultation, patient was started on aspirin and reduced-dose anticoagulation. He underwent cardiac catheterization on POD 4 after surgical team clearance. Found to have 95% LAD stenosis—treated with DES. Transitioned to DAPT with close surgical site monitoring.</p>
+                    <div class="vitals-grid">
+                        <div class="vital-item"><div class="vital-label">Troponin</div><div class="vital-value">Peaked then falling</div></div>
+                        <div class="vital-item"><div class="vital-label">Hgb</div><div class="vital-value normal">9.8 (stable)</div></div>
+                        <div class="vital-item"><div class="vital-label">Surgical Site</div><div class="vital-value normal">Intact</div></div>
+                        <div class="vital-item"><div class="vital-label">Ambulation</div><div class="vital-value normal">Resumed POD 6</div></div>
+                    </div>
+                    <div class="nav-buttons"><button class="nav-btn nav-btn-primary" onclick="goToScreen('case3-summary')">View Case Summary</button></div>
+                </div>
+            </section>
+
+            <section id="case3-summary" class="screen">
+                <div class="card">
+                    <h2>Case 3 Summary: Perioperative MI</h2>
+                    <div class="case-summary">
+                        <h3>Key Takeaways</h3>
+                        <ul class="key-takeaways">
+                            <li><strong>Perioperative MI</strong> often presents atypically—chest symptoms + new EKG changes require workup</li>
+                            <li><strong>Type 1 MI can occur post-op</strong> when surgical stress triggers plaque rupture</li>
+                            <li><strong>Troponin delta &gt;20%</strong> with regional wall motion abnormality suggests Type 1 MI</li>
+                            <li><strong>Multidisciplinary approach</strong> is essential—balance ischemic vs bleeding risk</li>
+                            <li><strong>Timing of intervention</strong> should be discussed with surgical team</li>
+                            <li><strong>Don't anchor on post-op pain</strong>—evaluate new symptoms thoroughly</li>
+                            <li><strong>CKD patients:</strong> Consider contrast risk before CT imaging</li>
+                        </ul>
+                    </div>
+                    <div class="nav-buttons"><button class="nav-btn nav-btn-primary" onclick="completeCase(3)">Return to Case Selection</button></div>
+                </div>
+            </section>
+
+            <!-- CERTIFICATE -->
+            <section id="certificate-screen" class="screen">
+                <div class="certificate-container">
+                    <div class="certificate-header">
+                        <div class="certificate-logo">UL<br>DMSc</div>
+                        <h1 class="certificate-title">Certificate of Completion</h1>
+                        <p class="certificate-subtitle">Acute Cardiac Events: Clinical Decision Simulation</p>
+                    </div>
+                    <div class="certificate-body">
+                        <p>This certifies that</p>
+                        <input type="text" class="certificate-name-input" id="student-name" placeholder="Enter Your Name" aria-label="Student name">
+                        <p>has successfully completed all three clinical decision-making scenarios in the Acute Cardiac Events module, demonstrating competency in:</p>
+                    </div>
+                    <div class="certificate-details">
+                        <div class="certificate-stats">
+                            <div class="stat-item"><div class="stat-value">3</div><div class="stat-label">Cases Completed</div></div>
+                            <div class="stat-item"><div class="stat-value" id="cert-date"></div><div class="stat-label">Completion Date</div></div>
+                        </div>
+                        <ul style="text-align: left; max-width: 500px; margin: 1rem auto;">
+                            <li>Differentiating Type 1 vs Type 2 MI</li>
+                            <li>STEMI recognition and management</li>
+                            <li>Perioperative cardiac complications</li>
+                            <li>Evidence-based diagnostic workup selection</li>
+                        </ul>
+                    </div>
+                    <div class="certificate-footer">
+                        <p class="certificate-signature">University of Lynchburg</p>
+                        <p class="certificate-signer">Doctor of Medical Science Program<br>Critical Care Medicine II</p>
+                    </div>
+                    <button class="download-cert-btn" onclick="downloadCertificate()">📄 Download Certificate (PDF)</button>
+                </div>
+            </section>
+
+        </main>
+
+        <!-- SIDEBAR -->
+        <aside class="sidebar" aria-label="Key Points Reference">
+            <h3>Quick Reference</h3>
+            <div class="key-point">
+                <div class="key-point-category">Type 1 vs Type 2 MI</div>
+                <strong>Type 1:</strong> Plaque rupture, dynamic EKG, &gt;20% troponin Δ, regional WMA<br>
+                <strong>Type 2:</strong> Supply/demand mismatch, stable troponin, global dysfunction
+            </div>
+            <div class="key-point">
+                <div class="key-point-category">STEMI Recognition</div>
+                ST elevation ≥1mm in 2+ contiguous leads. Don't wait for troponin—activate cath lab.
+            </div>
+            <div class="key-point">
+                <div class="key-point-category">Time Targets</div>
+                Door-to-balloon: &lt;90 min<br>
+                First medical contact to PCI: &lt;120 min
+            </div>
+            <div class="key-point">
+                <div class="key-point-category">STEMI Medications</div>
+                ASA 325mg, P2Y12 inhibitor, anticoagulation, consider NTG, high-intensity statin
+            </div>
+            <div class="key-point">
+                <div class="key-point-category">Post-MI Secondary Prevention</div>
+                DAPT x12mo, high-intensity statin, BB, ACEi/ARB, cardiac rehab
+            </div>
+            <div class="key-point">
+                <div class="key-point-category">Septic Cardiomyopathy</div>
+                Global LV dysfunction without regional WMA. Treat underlying sepsis—not ACS protocol.
+            </div>
+            <div class="key-point">
+                <div class="key-point-category">Troponin Interpretation</div>
+                Context matters! Elevated troponin ≠ ACS. Consider sepsis, PE, renal failure, myocarditis.
+            </div>
+        </aside>
+    </div>
+    <script>
+        // State management
+        let completedCases = new Set();
+        let case1Selections = [];
+        let case2Selections = [];
+        let case3Selections = [];
+
+        // Screen navigation
+        function goToScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(screenId).classList.add('active');
+            window.scrollTo(0, 0);
+        }
+
+        // Start a case
+        function startCase(caseNum) {
+            const card = document.getElementById(`case${caseNum}-card`);
+            if (card.classList.contains('completed')) return;
+            goToScreen(`case${caseNum}-start`);
+        }
+
+        // Toggle lab/med option
+        function toggleLabOption(element, caseId) {
+            element.classList.toggle('selected');
+            const checkbox = element.querySelector('input[type="checkbox"]');
+            checkbox.checked = !checkbox.checked;
+            
+            // Enable submit button if at least one selected
+            const container = element.closest('.lab-selection-container') || element.closest('.card');
+            const selectedCount = container.querySelectorAll('.lab-option.selected').length;
+            
+            let submitBtn;
+            if (caseId === 'case1') submitBtn = document.getElementById('case1-submit');
+            else if (caseId === 'case2' || caseId === 'case2-meds') submitBtn = document.getElementById('case2-submit');
+            else if (caseId === 'case3') submitBtn = document.getElementById('case3-submit');
+            
+            if (submitBtn) submitBtn.disabled = selectedCount === 0;
+        }
+
+        // Evaluate Case 1 labs
+        function evaluateCase1Labs() {
+            const container = document.getElementById('case1-lab-options');
+            const selected = Array.from(container.querySelectorAll('.lab-option.selected')).map(
+                el => el.querySelector('label').textContent.trim()
+            );
+            
+            const critical = ['hs-Troponin (serial)', 'Lactate', 'Procalcitonin', 'Bedside Echo'];
+            const useful = ['BNP / NT-proBNP', 'CBC with Diff', 'CMP', 'Blood Cultures x2'];
+            const lowYield = ['Lipid Panel', 'TSH'];
+            
+            const hasCritical = critical.filter(c => selected.some(s => s.includes(c.split(' ')[0]))).length;
+            const hasLowYield = lowYield.filter(l => selected.some(s => s.includes(l.split(' ')[0]))).length;
+            
+            if (hasCritical >= 3) {
+                goToScreen('case1-labs-results');
+            } else {
+                // Show what's missing
+                alert('Consider adding: serial troponins, lactate, procalcitonin, and bedside echo to differentiate Type 1 vs Type 2 MI and assess sepsis severity.');
+                goToScreen('case1-labs-results');
+            }
+        }
+
+        // Evaluate Case 2 meds
+        function evaluateCase2Meds() {
+            const container = document.getElementById('case2-med-options');
+            const selected = Array.from(container.querySelectorAll('.lab-option.selected')).map(
+                el => el.querySelector('label').textContent.trim()
+            );
+            
+            const essential = ['Aspirin', 'P2Y12', 'Heparin'];
+            const helpful = ['Nitroglycerin', 'Atorvastatin'];
+            const caution = ['Morphine']; // MONA no longer recommended
+            const wrong = ['tPA'];
+            
+            const feedback = document.getElementById('case2-med-feedback');
+            const message = document.getElementById('case2-med-message');
+            
+            const hasASA = selected.some(s => s.includes('Aspirin'));
+            const hasP2Y12 = selected.some(s => s.includes('P2Y12'));
+            const hasHeparin = selected.some(s => s.includes('Heparin'));
+            const hasTPA = selected.some(s => s.includes('tPA'));
+            const hasMorphine = selected.some(s => s.includes('Morphine'));
+            
+            if (hasTPA) {
+                feedback.className = 'feedback-box feedback-suboptimal';
+                message.textContent = 'tPA should NOT be given when primary PCI is planned. Thrombolytics are reserved for when PCI cannot be achieved within 120 minutes. Other selections reviewed for STEMI adjunctive therapy.';
+            } else if (hasASA && hasP2Y12 && hasHeparin) {
+                feedback.className = 'feedback-box feedback-optimal';
+                let msg = 'Excellent selection. ASA, P2Y12 inhibitor, and anticoagulation are the cornerstones of STEMI management.';
+                if (hasMorphine) {
+                    msg += ' Note: Morphine use is controversial—associated with worse outcomes in some studies. Consider alternatives for pain control.';
+                }
+                message.textContent = msg;
+            } else {
+                feedback.className = 'feedback-box feedback-suboptimal';
+                let missing = [];
+                if (!hasASA) missing.push('Aspirin');
+                if (!hasP2Y12) missing.push('P2Y12 inhibitor');
+                if (!hasHeparin) missing.push('Anticoagulation');
+                message.textContent = `Missing critical medications: ${missing.join(', ')}. These are essential for STEMI management to prevent further thrombosis.`;
+            }
+            
+            goToScreen('case2-meds-results');
+        }
+
+        // Evaluate Case 3 labs
+        function evaluateCase3Labs() {
+            const container = document.getElementById('case3-lab-options');
+            const selected = Array.from(container.querySelectorAll('.lab-option.selected')).map(
+                el => el.querySelector('label').textContent.trim()
+            );
+            
+            const critical = ['hs-Troponin', 'BNP', 'Bedside Echo'];
+            const hasCritical = critical.filter(c => selected.some(s => s.includes(c.split(' ')[0]))).length;
+            
+            goToScreen('case3-results');
+        }
+
+        // Complete a case
+        function completeCase(caseNum) {
+            completedCases.add(caseNum);
+            
+            // Mark case as completed
+            const card = document.getElementById(`case${caseNum}-card`);
+            card.classList.add('completed');
+            
+            // Update completion status
+            const status = document.getElementById('completion-status');
+            status.style.display = 'block';
+            document.getElementById('completed-count').textContent = completedCases.size;
+            
+            // Check if all cases complete
+            if (completedCases.size === 3) {
+                showCertificate();
+            } else {
+                goToScreen('intro-screen');
+            }
+        }
+
+        // Show certificate
+        function showCertificate() {
+            const today = new Date();
+            const dateStr = today.toLocaleDateString('en-US', { 
+                year: 'numeric', 
+                month: 'short', 
+                day: 'numeric' 
+            });
+            document.getElementById('cert-date').textContent = dateStr;
+            goToScreen('certificate-screen');
+        }
+
+        // Download certificate
+        function downloadCertificate() {
+            const name = document.getElementById('student-name').value || 'Student';
+            const date = document.getElementById('cert-date').textContent;
+            
+            // Create printable version
+            const printContent = `
+                <html>
+                <head>
+                    <title>Certificate - ${name}</title>
+                    <style>
+                        body { font-family: Georgia, serif; text-align: center; padding: 50px; }
+                        .certificate { border: 8px double #9B2335; padding: 40px; max-width: 700px; margin: 0 auto; }
+                        .logo { font-size: 24px; color: #9B2335; font-weight: bold; margin-bottom: 20px; }
+                        h1 { color: #9B2335; font-size: 28px; margin: 20px 0; }
+                        .name { font-size: 24px; font-weight: bold; border-bottom: 2px solid #333; padding: 10px 50px; display: inline-block; margin: 20px 0; }
+                        .details { background: #f5f5f5; padding: 20px; margin: 20px 0; border-radius: 8px; }
+                        .footer { margin-top: 30px; font-style: italic; }
+                    </style>
+                </head>
+                <body>
+                    <div class="certificate">
+                        <div class="logo">University of Lynchburg<br>DMSc Program</div>
+                        <h1>CERTIFICATE OF COMPLETION</h1>
+                        <p>Acute Cardiac Events: Clinical Decision Simulation</p>
+                        <p>This certifies that</p>
+                        <div class="name">${name}</div>
+                        <p>has successfully completed all three clinical decision-making scenarios</p>
+                        <div class="details">
+                            <p><strong>Cases Completed:</strong> 3</p>
+                            <p><strong>Date:</strong> ${date}</p>
+                            <p><strong>Topics:</strong> Type 1 vs Type 2 MI, STEMI Management, Perioperative Cardiac Complications</p>
+                        </div>
+                        <div class="footer">
+                            <p>Critical Care Medicine II</p>
+                            <p>University of Lynchburg Doctor of Medical Science Program</p>
+                        </div>
+                    </div>
+                </body>
+                </html>
+            `;
+            
+            const printWindow = window.open('', '_blank');
+            printWindow.document.write(printContent);
+            printWindow.document.close();
+            printWindow.print();
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            // Show intro screen
+            goToScreen('intro-screen');
+        });
+    </script>
+</body>
+</html>
